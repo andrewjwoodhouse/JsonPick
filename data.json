@@ -1,0 +1,37 @@
+{
+  "api-version": "2.1",
+  "name": ["Alice", "Bob", "Charlie"],
+  "organization": {
+    "name": "Acme Corp",
+    "region": "us-west"
+  },
+  "users": [
+    {
+      "id": 101,
+      "first-name": "Alice",
+      "email": "alice@example.com",
+      "active": true,
+      "roles": ["admin", "developer"]
+    },
+    {
+      "id": 102,
+      "first-name": "Bob",
+      "email": "bob@example.com",
+      "active": false,
+      "roles": ["viewer"],
+      "nickname": "Bobby"
+    },
+    {
+      "id": 103,
+      "first-name": "Charlie",
+      "email": "charlie@example.com",
+      "active": true,
+      "roles": ["developer", "reviewer"]
+    }
+  ],
+  "meta": {
+    "total": 3,
+    "next_cursor": null
+  }
+}
+
