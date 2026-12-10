@@ -123,11 +123,15 @@ dotnet run
 1. Open `JSONhelper.slnx` in Visual Studio 2022 / 2026 (with the **.NET desktop development** workload).
 2. Press **F5** to build and launch **JsonPick**.
 
-### Publish a Standalone Executable
+### Publish a Standalone Single-File Executable
+
+A self-contained single-file publish profile (`Properties/PublishProfiles/SingleFile-win-x64.pubxml`) is included—no .NET runtime installation or external files required:
 
 ```powershell
-dotnet publish -c Release -r win-x64 --self-contained false
+dotnet publish -p:PublishProfile=SingleFile-win-x64
 ```
+
+The standalone `.exe` will be written to `bin\Release\net10.0-windows\publish\win-x64\`. You can also publish from Visual Studio via **Build → Publish → SingleFile-win-x64**.
 
 ---
 
