@@ -20,7 +20,8 @@ Paste or type any JSON payload, click the field(s) or array values you want to e
 - **Safe Quoting & Escaping** — Automatically handles keys containing hyphens, dots, spaces, leading digits, or quotes across Bash, PowerShell, Windows CMD, SQL dialects, and programming languages.
 - **Instant Local Value Preview** — Simulates extraction directly against the pasted JSON so you can confirm the result before copying—no external CLI tools required.
 - **Fluent 2 Light & Dark Themes** — Follows your Windows system theme on startup with a one-click **Light / Dark** toggle and Windows 11 DWM title bar styling.
-- **Built-In Help (`F1`)** — In-app walkthrough, real-world use cases, and tips.
+- **Built-In Help (`F1`)** — In-app walkthrough, real-world use cases, CLI reference, and tips.
+- **Command-Line Interface (CLI)** — Invoke `JSONhelper.exe` directly from PowerShell, CMD, or scripts with file, inline JSON, or piped stdin input to print generated queries, code, or extracted previews.
 - **Zero External Dependencies** — Built purely on .NET 10 (`System.Text.Json` + WinForms).
 
 ---
@@ -70,6 +71,38 @@ Selecting **`first-name`** under `users[]` generates:
 
 ---
 
+## Command-Line Usage (CLI)
+
+Use the included `jsonpick.cmd` console wrapper (copied alongside `JSONhelper.exe` in the build output) or invoke `JSONhelper.exe` directly to list fields or output generated extraction queries, scripts, or previews without launching the GUI:
+
+```powershell
+# List all extractable fields and paths in a file
+.\jsonpick.cmd -i data.json --list-fields
+
+# Generate a jq command for an array or nested field
+.\jsonpick.cmd -i data.json -f name -t jq -r
+
+# Generate null-safe Python code for a field inside an array of objects
+.\jsonpick.cmd -i data.json -f first-name -t python --safe
+
+# Multi-field AWS CLI JMESPath query
+.\jsonpick.cmd -i data.json -f id -f first-name --multi object -t jmespath --jmespath-target aws
+
+# Generate a SQL Server OPENJSON / JSON_VALUE query
+.\jsonpick.cmd -i data.json -f first-name -t sql --dialect sqlserver
+
+# Pipe JSON from stdin and print just the expression (--mode expr) or values (--mode preview)
+Get-Content data.json -Raw | .\jsonpick.cmd -f name -t powershell --mode expr
+'{"name":["Alice","Bob","Charlie"]}' | .\jsonpick.cmd -f name -r --mode preview
+
+# Open the GUI pre-loaded with a JSON file
+.\jsonpick.cmd --gui -i data.json
+```
+
+Run `.\jsonpick.cmd --help` to see all flags (`--target`, `--mode`, `--multi`, `--shell`, `--format`, `--dialect`, `--jsonpath-target`, `--jmespath-target`, `--raw`, `--compact`, `--safe`, `--all-items`).
+
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -112,7 +145,8 @@ dotnet publish -c Release -r win-x64 --self-contained false
 ## Project Structure
 
 ```text
-├── Program.cs                  # Application entry point
+├── Program.cs                  # Application entry point (GUI & CLI routing)
+├── CliRunner.cs                # Command-line parser, field resolver & headless generator
 ├── Form1.cs / Form1.Designer.cs# Main JsonPick UI and event wiring
 ├── HelpForm.cs                 # In-app Help, Use Cases & Tips dialog
 ├── FluentTheme.cs              # Fluent 2 Light/Dark palettes, typography & DWM chrome

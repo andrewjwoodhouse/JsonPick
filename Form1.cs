@@ -87,6 +87,19 @@ namespace JSONhelper
             SetStatus("Ready", "Paste or type raw JSON to begin.", FluentBadgeKind.Neutral);
         }
 
+        public void LoadInitialInput(string? rawJson, string? fileName)
+        {
+            if (!string.IsNullOrWhiteSpace(fileName))
+            {
+                txtFileName.Text = fileName.Trim();
+            }
+
+            if (!string.IsNullOrEmpty(rawJson))
+            {
+                SetJsonInputText(rawJson, parseImmediately: true);
+            }
+        }
+
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);

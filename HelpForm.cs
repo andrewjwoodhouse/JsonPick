@@ -62,7 +62,7 @@ namespace JSONhelper
             {
                 Dock = DockStyle.Top,
                 Height = 34,
-                Items = ["How to Use", "Use Cases", "Tips & Shortcuts"]
+                Items = ["How to Use", "Use Cases", "CLI", "Tips & Shortcuts"]
             };
             _pivot.SelectedIndexChanged += (_, _) => RenderActiveSection();
 
@@ -195,6 +195,9 @@ namespace JSONhelper
                     case 1:
                         BuildUseCaseCards();
                         break;
+                    case 2:
+                        BuildCliCards();
+                        break;
                     default:
                         BuildTipsAndShortcutsCards();
                         break;
@@ -283,6 +286,35 @@ namespace JSONhelper
                 "Python:      [role for user in data[\"users\"] for role in user[\"roles\"]]\r\n" +
                 "JS / TS:     data.users.flatMap(user => user.roles)\r\n" +
                 "Go (gjson):  users.#.roles|@flatten");
+        }
+
+        private void BuildCliCards()
+        {
+            AddHelpCard(
+                "Run JsonPick headlessly from PowerShell, CMD, or scripts",
+                "Pass arguments to JSONhelper.exe to list fields or generate extraction queries/code directly to stdout—without opening the GUI. Run with --help to see every flag.",
+                "JSONhelper.exe -i data.json --list-fields\r\n" +
+                "JSONhelper.exe -i data.json -f name -t jq -r\r\n" +
+                "JSONhelper.exe -i data.json -f first-name -t python --safe");
+
+            AddHelpCard(
+                "Pipe JSON via stdin or pass inline JSON",
+                "You can pipe JSON from curl, aws, az, or Get-Content straight into JsonPick, or pass it with --json (-j):",
+                "Get-Content data.json -Raw | JSONhelper.exe -f name -t powershell --mode expr\r\n" +
+                "JSONhelper.exe -j '{\"name\":[\"Alice\",\"Bob\"]}' -f name -t jsonpath");
+
+            AddHelpCard(
+                "Output modes & multi-field extraction",
+                "Choose --mode code (full command/script, default), expr (short expression/path), preview (extracted values), or all. Repeat -f for multiple fields:",
+                "JSONhelper.exe -i users.json -f id -f first-name --multi object -t jmespath --jmespath-target aws\r\n" +
+                "JSONhelper.exe -i users.json -f first-name -t sql --dialect sqlserver\r\n" +
+                "JSONhelper.exe -i users.json -f first-name --mode preview");
+
+            AddHelpCard(
+                "Pre-load a file into the GUI",
+                "Pass --gui with --input (or pass a single .json file path) to launch the JsonPick window with that file already loaded:",
+                "JSONhelper.exe --gui -i data.json\r\n" +
+                "JSONhelper.exe data.json");
         }
 
         private void BuildTipsAndShortcutsCards()

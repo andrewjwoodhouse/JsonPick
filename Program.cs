@@ -6,12 +6,22 @@ namespace JSONhelper
         ///  The main entry point for the application.
         /// </summary>
         [STAThread]
-        static void Main()
+        static int Main(string[] args)
         {
-            // To customize application configuration such as set high DPI settings or default font,
-            // see https://aka.ms/applicationconfiguration.
+            var cliResult = CliRunner.Run(args);
+            if (!cliResult.ShouldLaunchGui)
+            {
+                return cliResult.ExitCode;
+            }
+
             ApplicationConfiguration.Initialize();
-            Application.Run(new Form1());
+            var mainForm = new Form1();
+            if (!string.IsNullOrEmpty(cliResult.InitialJson) || !string.IsNullOrEmpty(cliResult.InitialFileName))
+            {
+                mainForm.LoadInitialInput(cliResult.InitialJson, cliResult.InitialFileName);
+            }
+            Application.Run(mainForm);
+            return 0;
         }
     }
 }
