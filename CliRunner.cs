@@ -18,6 +18,9 @@ namespace JSONhelper
         private const int StdInputHandle = -10;
         private const int StdOutputHandle = -11;
         private const int StdErrorHandle = -12;
+        private const uint FileTypeDisk = 0x0001;
+        private const uint FileTypeChar = 0x0002;
+        private const uint FileTypePipe = 0x0003;
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool AttachConsole(int dwProcessId);
@@ -27,6 +30,19 @@ namespace JSONhelper
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool SetStdHandle(int nStdHandle, IntPtr hHandle);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern uint GetFileType(IntPtr hFile);
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr CreateFile(
+            string lpFileName,
+            uint dwDesiredAccess,
+            uint dwShareMode,
+            IntPtr lpSecurityAttributes,
+            uint dwCreationDisposition,
+            uint dwFlagsAndAttributes,
+            IntPtr hTemplateFile);
 
         public static CliLaunchResult Run(string[] args)
         {
@@ -56,14 +72,15 @@ namespace JSONhelper
 
             // Quick scan for --gui before attaching console
             bool launchGui = args.Any(a => a.Equals("--gui", StringComparison.OrdinalIgnoreCase));
+            bool stdinRedirected = false;
             if (!launchGui)
             {
-                EnsureConsoleAttached();
+                stdinRedirected = EnsureConsoleAttached();
             }
 
             try
             {
-                return ExecuteCli(args, launchGui);
+                return ExecuteCli(args, launchGui, stdinRedirected);
             }
             catch (Exception ex)
             {
@@ -78,37 +95,89 @@ namespace JSONhelper
             }
         }
 
-        private static void EnsureConsoleAttached()
+        private static bool IsHandleRedirectedToFileOrPipe(int stdHandleId, out IntPtr handle, out bool isConsole)
         {
-            bool inRedir = Console.IsInputRedirected;
-            bool outRedir = Console.IsOutputRedirected;
-            bool errRedir = Console.IsErrorRedirected;
-
-            if (!inRedir || !outRedir || !errRedir)
+            handle = GetStdHandle(stdHandleId);
+            isConsole = false;
+            if (handle == IntPtr.Zero || handle == new IntPtr(-1))
             {
-                IntPtr savedIn = inRedir ? GetStdHandle(StdInputHandle) : IntPtr.Zero;
-                IntPtr savedOut = outRedir ? GetStdHandle(StdOutputHandle) : IntPtr.Zero;
-                IntPtr savedErr = errRedir ? GetStdHandle(StdErrorHandle) : IntPtr.Zero;
+                return false;
+            }
 
-                if (AttachConsole(AttachParentProcess))
+            uint fileType = GetFileType(handle) & 0x7FFF;
+            isConsole = fileType == FileTypeChar;
+            return fileType is FileTypeDisk or FileTypePipe;
+        }
+
+        private static bool EnsureConsoleAttached()
+        {
+            // Inspect raw Win32 handles BEFORE touching System.Console so .NET does not cache
+            // invalid/null handles (Console.IsOutputRedirected returns true when handle == 0 in WinExe).
+            bool inRedir = IsHandleRedirectedToFileOrPipe(StdInputHandle, out IntPtr savedIn, out bool inConsole);
+            bool outRedir = IsHandleRedirectedToFileOrPipe(StdOutputHandle, out IntPtr savedOut, out bool outConsole);
+            bool errRedir = IsHandleRedirectedToFileOrPipe(StdErrorHandle, out IntPtr savedErr, out bool errConsole);
+
+            bool needsConsole = (!inRedir && !inConsole) || (!outRedir && !outConsole) || (!errRedir && !errConsole);
+            bool attached = false;
+
+            if (needsConsole)
+            {
+                attached = AttachConsole(AttachParentProcess);
+                if (attached)
                 {
+                    // Restore any handle that was already redirected to a file or pipe
                     if (inRedir) _ = SetStdHandle(StdInputHandle, savedIn);
                     if (outRedir) _ = SetStdHandle(StdOutputHandle, savedOut);
                     if (errRedir) _ = SetStdHandle(StdErrorHandle, savedErr);
+
+                    // Ensure CONOUT$ is explicitly bound if STD_OUTPUT/STD_ERROR stayed null after AttachConsole
+                    if (!outRedir || !errRedir)
+                    {
+                        IntPtr curOut = GetStdHandle(StdOutputHandle);
+                        IntPtr curErr = GetStdHandle(StdErrorHandle);
+                        bool badOut = !outRedir && (curOut == IntPtr.Zero || curOut == new IntPtr(-1));
+                        bool badErr = !errRedir && (curErr == IntPtr.Zero || curErr == new IntPtr(-1));
+                        if (badOut || badErr)
+                        {
+                            IntPtr conOut = CreateFile("CONOUT$", 0xC0000000u, 3u, IntPtr.Zero, 3u, 0u, IntPtr.Zero);
+                            if (conOut != IntPtr.Zero && conOut != new IntPtr(-1))
+                            {
+                                if (badOut) _ = SetStdHandle(StdOutputHandle, conOut);
+                                if (badErr) _ = SetStdHandle(StdErrorHandle, conOut);
+                            }
+                        }
+                    }
                 }
             }
 
+            var utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
             try
             {
-                Console.OutputEncoding = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+                Console.OutputEncoding = utf8NoBom;
             }
             catch
             {
                 // Ignore if console handle doesn't support changing encoding
             }
+
+            if (attached)
+            {
+                try
+                {
+                    var encoding = Console.OutputEncoding;
+                    Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), encoding) { AutoFlush = true });
+                    Console.SetError(new StreamWriter(Console.OpenStandardError(), encoding) { AutoFlush = true });
+                }
+                catch
+                {
+                    // Keep default streams if rebinding fails
+                }
+            }
+
+            return inRedir;
         }
 
-        private static CliLaunchResult ExecuteCli(string[] args, bool launchGui)
+        private static CliLaunchResult ExecuteCli(string[] args, bool launchGui, bool stdinRedirected)
         {
             string? inputFile = null;
             string? inlineJson = null;
@@ -276,7 +345,7 @@ namespace JSONhelper
                 }
                 rawJson = File.ReadAllText(inputFile);
             }
-            else if (Console.IsInputRedirected)
+            else if (stdinRedirected)
             {
                 rawJson = Console.In.ReadToEnd();
             }
