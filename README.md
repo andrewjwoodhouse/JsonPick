@@ -131,7 +131,7 @@ A self-contained single-file publish profile (`Properties/PublishProfiles/Single
 dotnet publish -p:PublishProfile=SingleFile-win-x64
 ```
 
-The standalone `.exe` will be written to `bin\Release\net10.0-windows\publish\win-x64\`. You can also publish from Visual Studio via **Build → Publish → SingleFile-win-x64**.
+The standalone `JSONhelper.exe` and `jsonpick.cmd` CLI wrapper will be written to `bin\Release\net10.0-windows\publish\win-x64\`. You can also publish from Visual Studio via **Build → Publish → SingleFile-win-x64**.
 
 ---
 
