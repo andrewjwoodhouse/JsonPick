@@ -105,12 +105,23 @@ Run `.\jsonpick.cmd --help` to see all flags (`--target`, `--mode`, `--multi`, `
 
 ## Getting Started
 
-### Prerequisites
+### Download & Try (Release ZIP)
+
+Download the latest release ZIP from the **Releases** page and extract it—no .NET runtime installation required. Each release ZIP includes:
+
+- `JSONhelper.exe` — Standalone self-contained Windows application (GUI & CLI)
+- `jsonpick.cmd` — Command-line wrapper for PowerShell and CMD
+- `data.json` — Ready-to-use sample JSON file for testing
+- `EXAMPLE.md` — Guided GUI walkthrough and copy-pasteable CLI examples using `data.json`
+
+### Build from Source
+
+#### Prerequisites
 
 - Windows 10 or Windows 11
 - [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
 
-### Build & Run (CLI)
+#### Build & Run (CLI)
 
 ```powershell
 git clone https://github.com/<your-username>/JSONhelper.git
@@ -118,20 +129,20 @@ cd JSONhelper
 dotnet run
 ```
 
-### Build & Run (Visual Studio)
+#### Build & Run (Visual Studio)
 
 1. Open `JSONhelper.slnx` in Visual Studio 2022 / 2026 (with the **.NET desktop development** workload).
 2. Press **F5** to build and launch **JsonPick**.
 
-### Publish a Standalone Single-File Executable
+#### Publish a Standalone Single-File Executable
 
-A self-contained single-file publish profile (`Properties/PublishProfiles/SingleFile-win-x64.pubxml`) is included—no .NET runtime installation or external files required:
+A self-contained single-file publish profile (`Properties/PublishProfiles/SingleFile-win-x64.pubxml`) is included—no .NET runtime installation or external dependencies required:
 
 ```powershell
 dotnet publish -p:PublishProfile=SingleFile-win-x64
 ```
 
-The standalone `JSONhelper.exe` and `jsonpick.cmd` CLI wrapper will be written to `bin\Release\net10.0-windows\publish\win-x64\`. You can also publish from Visual Studio via **Build → Publish → SingleFile-win-x64**.
+`JSONhelper.exe`, `jsonpick.cmd`, `data.json`, and `EXAMPLE.md` will be written to `bin\Release\net10.0-windows\publish\win-x64\` (ready to zip for release). You can also publish from Visual Studio via **Build → Publish → SingleFile-win-x64**.
 
 ---
 
@@ -159,7 +170,10 @@ The standalone `JSONhelper.exe` and `jsonpick.cmd` CLI wrapper will be written t
 ├── JqQueryBuilder.cs           # jq path/filter/command builder & local preview evaluator
 ├── PythonQueryBuilder.cs       # Python expression, script & one-liner generator
 ├── QueryLanguageBuilders.cs    # JSONPath, JMESPath, SQL & yq generators
-└── CodeLanguageBuilders.cs     # PowerShell, JS/TS, C# & Go (gjson) generators
+├── CodeLanguageBuilders.cs     # PowerShell, JS/TS, C# & Go (gjson) generators
+├── jsonpick.cmd                # Synchronous CLI wrapper for PowerShell & CMD
+├── data.json                   # Example JSON test payload bundled in releases
+└── EXAMPLE.md                  # GUI & CLI quick-test guide bundled in releases
 ```
 
 ---
