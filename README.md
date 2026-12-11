@@ -4,9 +4,9 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4.svg)](https://dotnet.microsoft.com/)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D4.svg)](#getting-started)
 
-**JsonPick** is a lightweight, free, open-source Windows desktop utility (built with .NET 10 and Fluent 2 design) that turns raw JSON into ready-to-run extraction queries and code.
+**JsonPick** is a lightweight, free, open-source Windows desktop utility (built with .NET 10 and Fluent 2 design) that turns raw JSON into ready-to-use extraction queries and code.
 
-Paste or type any JSON payload, click the field(s) or array values you want to extract, verify the output immediately in the live preview, and copy the generated command or code for **`jq`**, **Python**, **PowerShell**, **JSONPath**, **JMESPath**, **JavaScript / TypeScript**, **C#**, **SQL**, **Go (`gjson`)**, or **`yq`**.
+Paste or type any JSON payload, select the field(s) or array values you want to extract, verify the output immediately in the live preview, and copy the generated command or code for **`jq`**, **Python**, **PowerShell**, **JSONPath**, **JMESPath**, **JavaScript / TypeScript**, **C#**, **SQL**, **Go (`gjson`)**, or **`yq`**.
 
 
 JsonPick processes all JSON locally on your machine.
@@ -25,7 +25,7 @@ This makes JsonPick suitable for working with sensitive or proprietary JSON data
 
 ## Features
 
-- **Paste, Type & Pretty-Print JSON** — Live debounced JSON parsing with inline line/column error reporting and one-click pretty-printing.
+- **Paste, Type & Pretty-Print JSON** — Live JSON parsing with inline line/column error reporting and one-click pretty-printing.
 - **Two Ways to Pick Fields**
   - **Fields (Extract Values)**: Flat, searchable table of every extractable field and array—clicking `"name"` on `{"name": ["Alice", "Bob", "Charlie"]}` immediately generates `.name[]` to extract all 3 items.
   - **JSON Tree**: Full collapsible JSON hierarchy with blue **`[*] (all N items)`** wildcard nodes at the top of every array plus individual `[0]`, `[1]`, … indices.
