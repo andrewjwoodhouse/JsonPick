@@ -8,7 +8,18 @@
 
 Paste or type any JSON payload, click the field(s) or array values you want to extract, verify the output immediately in the live preview, and copy the generated command or code for **`jq`**, **Python**, **PowerShell**, **JSONPath**, **JMESPath**, **JavaScript / TypeScript**, **C#**, **SQL**, **Go (`gjson`)**, or **`yq`**.
 
-JsonPick processes JSON locally. No data is transmitted externally. No telemetry is collected. JsonPick generates extraction queries and code snippets but does not execute generated code.
+
+JsonPick processes all JSON locally on your machine.
+
+- No data is transmitted externally.
+- No telemetry is collected.
+- No internet connection is required.
+- JsonPick does not upload, store, or share JSON content.
+- JsonPick generates extraction queries and code snippets only.
+- JsonPick does not execute generated code, scripts, commands, or queries.
+
+This makes JsonPick suitable for working with sensitive or proprietary JSON data that should remain on the local device.
+
 
 ---
 
