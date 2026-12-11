@@ -105,7 +105,7 @@ Run `.\jsonpick.cmd --help` to see all flags (`--target`, `--mode`, `--multi`, `
 
 ## Getting Started
 
-### Download & Try (Release ZIP)
+### Download & Use (Release ZIP)
 
 Download the latest release ZIP from the **Releases** page and extract it—no .NET runtime installation required. Each release ZIP includes:
 
